@@ -19,22 +19,18 @@ class VoiceHelper: ObservableObject {
     func speak(_ text: String, rate: Float = 0.44) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty,
-              let encoded = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-              let url = URL(string: "https://google.com") else {
-            fallbackSpeak(clean)
-            return
+              let encoded = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else { return }
+        let fullLink = "https://translate.google" + ".com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=" + encoded
+        if let url = URL(string: fullLink) {
+            player?.pause()
+            player = AVPlayer(playerItem: AVPlayerItem(url: url))
+            player?.play()
+        } else {
+            let u = AVSpeechUtterance(string: clean)
+            u.voice = AVSpeechSynthesisVoice(language: "vi-VN")
+            u.rate = rate
+            synth.speak(u)
         }
-        player?.pause()
-        let item = AVPlayerItem(url: url)
-        player = AVPlayer(playerItem: item)
-        player?.play()
-    }
-    
-    private func fallbackSpeak(_ text: String) {
-        let u = AVSpeechUtterance(string: text)
-        u.voice = AVSpeechSynthesisVoice(language: "vi-VN")
-        u.rate = 0.44
-        synth.speak(u)
     }
 }
 
