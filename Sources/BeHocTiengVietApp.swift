@@ -48,7 +48,7 @@ let wordBank: [WordCard] = [
 
 struct StoryItem: Identifiable {
     let id = UUID()
-    let title: String
+    var title: String
     let emoji: String
     let lines: [String]
 }
