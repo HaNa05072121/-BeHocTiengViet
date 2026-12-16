@@ -1,0 +1,24 @@
+name: Build BeHocTiengViet IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: |
+          xcodebuild -project BeHocTiengViet.xcodeproj -scheme BeHocTiengViet -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build
+      - run: |
+          mkdir -p Payload
+          cp -r build/BeHocTiengViet.app Payload/
+          zip -r BeHocTiengViet.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeHocTiengViet-IPA
+          path: BeHocTiengViet.ipa
